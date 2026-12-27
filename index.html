@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>魔法門 4 &amp; 5（World of Xeen）裝備屬性計算與比對器</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-title-group">
+        <div class="eyebrow" data-i18n="eyebrow">Might and Magic IV &amp; V · World of Xeen</div>
+        <h1 data-i18n="heading">裝備屬性計算與並排比對器</h1>
+        <p class="subtitle" data-i18n="subtitle">
+          輸入完整英文名稱（支援自動補全與拼字容錯），或直接用下拉選單切換前綴／材質／基底／後綴，即時比較兩件裝備的期望傷害、防禦、抗性、價值、特殊效果與可裝備職業。
+        </p>
+      </div>
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Language / 語言切換">
+          <button type="button" class="lang-btn" data-lang="zh" aria-pressed="true">繁中</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" id="swapBtn" class="btn btn-secondary" title="互換裝備 A 與裝備 B">
+          <span aria-hidden="true">⇄</span> <span data-i18n="swapBtn">互換 A / B</span>
+        </button>
+        <button type="button" id="clearAllBtn" class="btn btn-ghost" data-i18n="clearAllBtn">全部清空</button>
+      </div>
+    </header>
+
+    <section class="samples-bar" aria-label="快速範例">
+      <span class="samples-label" data-i18n="samplesLabel">快速範例：</span>
+      <div id="samplesContainer" class="samples-list"></div>
+    </section>
+
+    <main class="main-content">
+      <section class="slots-grid" aria-label="裝備輸入區">
+        <!-- Slot A -->
+        <article class="slot-card slot-a" data-slot="a">
+          <div class="slot-card-header">
+            <div class="slot-badge badge-a" data-i18n="slotA">裝備 A</div>
+            <button type="button" class="btn-icon clear-slot-btn" data-slot="a" data-i18n="clearSlot" aria-label="清空裝備 A">清空</button>
+          </div>
+
+          <div class="combobox-wrap">
+            <label for="input-a" class="field-label" data-i18n="inputLabel">完整英文名稱（可貼上或邊打邊選）</label>
+            <div class="input-with-clear">
+              <input
+                type="text"
+                id="input-a"
+                class="item-input"
+                placeholder="例如：Obsidian Broad Sword of Dragon Slayer"
+                autocomplete="off"
+                spellcheck="false"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="listbox-a"
+              />
+            </div>
+            <ul id="listbox-a" class="autocomplete-list" role="listbox" hidden></ul>
+          </div>
+
+          <div id="feedback-a" class="parse-feedback" aria-live="polite"></div>
+
+          <div class="builder-grid" aria-label="裝備 A 詞綴下拉選單">
+            <div class="select-field">
+              <label for="prefix-a" data-i18n="prefixLabel">前綴 (Prefix)</label>
+              <select id="prefix-a" data-slot="a" data-part="prefix"></select>
+            </div>
+            <div class="select-field">
+              <label for="material-a" data-i18n="materialLabel">材質 (Material)</label>
+              <select id="material-a" data-slot="a" data-part="material"></select>
+            </div>
+            <div class="select-field">
+              <label for="base-a" data-i18n="baseLabel">基底裝備 (Base)</label>
+              <select id="base-a" data-slot="a" data-part="base"></select>
+            </div>
+            <div class="select-field">
+              <label for="suffix-a" data-i18n="suffixLabel">後綴 (Suffix)</label>
+              <select id="suffix-a" data-slot="a" data-part="suffix"></select>
+            </div>
+          </div>
+
+          <div id="summary-a" class="slot-summary"></div>
+        </article>
+
+        <!-- Slot B -->
+        <article class="slot-card slot-b" data-slot="b">
+          <div class="slot-card-header">
+            <div class="slot-badge badge-b" data-i18n="slotB">裝備 B</div>
+            <button type="button" class="btn-icon clear-slot-btn" data-slot="b" data-i18n="clearSlot" aria-label="清空裝備 B">清空</button>
+          </div>
+
+          <div class="combobox-wrap">
+            <label for="input-b" class="field-label" data-i18n="inputLabel">完整英文名稱（可貼上或邊打邊選）</label>
+            <div class="input-with-clear">
+              <input
+                type="text"
+                id="input-b"
+                class="item-input"
+                placeholder="例如：Emerald Flamberge of the Dragon"
+                autocomplete="off"
+                spellcheck="false"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="listbox-b"
+              />
+            </div>
+            <ul id="listbox-b" class="autocomplete-list" role="listbox" hidden></ul>
+          </div>
+
+          <div id="feedback-b" class="parse-feedback" aria-live="polite"></div>
+
+          <div class="builder-grid" aria-label="裝備 B 詞綴下拉選單">
+            <div class="select-field">
+              <label for="prefix-b" data-i18n="prefixLabel">前綴 (Prefix)</label>
+              <select id="prefix-b" data-slot="b" data-part="prefix"></select>
+            </div>
+            <div class="select-field">
+              <label for="material-b" data-i18n="materialLabel">材質 (Material)</label>
+              <select id="material-b" data-slot="b" data-part="material"></select>
+            </div>
+            <div class="select-field">
+              <label for="base-b" data-i18n="baseLabel">基底裝備 (Base)</label>
+              <select id="base-b" data-slot="b" data-part="base"></select>
+            </div>
+            <div class="select-field">
+              <label for="suffix-b" data-i18n="suffixLabel">後綴 (Suffix)</label>
+              <select id="suffix-b" data-slot="b" data-part="suffix"></select>
+            </div>
+          </div>
+
+          <div id="summary-b" class="slot-summary"></div>
+        </article>
+      </section>
+
+      <!-- Quick verdict banner -->
+      <section id="verdictBanner" class="verdict-banner" aria-live="polite"></section>
+
+      <!-- Detailed comparison table -->
+      <section class="panel" aria-labelledby="compare-heading">
+        <div class="panel-header">
+          <h2 id="compare-heading" data-i18n="compareHeading">詳細屬性並排比較</h2>
+          <div class="legend">
+            <span class="legend-item"><span class="dot dot-win"></span><span data-i18n="legendWin">較佳</span></span>
+            <span class="legend-item"><span class="dot dot-lose"></span><span data-i18n="legendLose">較弱</span></span>
+            <span class="legend-item"><span class="dot dot-tie"></span><span data-i18n="legendTie">相同</span></span>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="compare-table" id="compareTable">
+            <thead>
+              <tr>
+                <th scope="col" class="col-label" data-i18n="thAttribute">屬性項目</th>
+                <th scope="col" class="col-val col-a-head" data-i18n="slotA">裝備 A</th>
+                <th scope="col" class="col-diff" data-i18n="thDiff">差異 (A − B)</th>
+                <th scope="col" class="col-val col-b-head" data-i18n="slotB">裝備 B</th>
+              </tr>
+            </thead>
+            <tbody id="compareTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Class compatibility matrix -->
+      <section class="panel" aria-labelledby="class-heading">
+        <div class="panel-header">
+          <h2 id="class-heading" data-i18n="classHeading">職業可裝備一覽（10 大職業）</h2>
+          <p class="panel-note" data-i18n="classNote">綠色 ✓ 表示該職業可裝備；灰色 ✕ 表示受職業限制無法裝備。</p>
+        </div>
+        <div class="table-scroll">
+          <table class="class-table" id="classTable">
+            <thead>
+              <tr>
+                <th scope="col" class="col-label" data-i18n="thClass">職業</th>
+                <th scope="col" class="col-class-val col-a-head" data-i18n="slotA">裝備 A</th>
+                <th scope="col" class="col-class-val col-b-head" data-i18n="slotB">裝備 B</th>
+              </tr>
+            </thead>
+            <tbody id="classTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Special effects & notes -->
+      <section class="slots-grid specials-grid" aria-label="特殊效果與遊戲規則提示">
+        <article class="panel special-panel">
+          <div class="panel-header">
+            <h2 class="special-title-a" data-i18n="specialHeadingA">裝備 A · 特殊效果與備註</h2>
+          </div>
+          <div id="specials-a" class="specials-body"></div>
+        </article>
+        <article class="panel special-panel">
+          <div class="panel-header">
+            <h2 class="special-title-b" data-i18n="specialHeadingB">裝備 B · 特殊效果與備註</h2>
+          </div>
+          <div id="specials-b" class="specials-body"></div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p data-i18n="footerText">
+        資料依據《魔法門 4 &amp; 5：星雲世界》（Might and Magic IV &amp; V: World of Xeen）經典裝備與詞綴規則整理。
+        金幣價值與賣價（約 25%）為參考估算值，實際買賣價仍受商店與隊員屬性影響。
+      </p>
+    </footer>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
