@@ -501,6 +501,35 @@ h1 {
   margin-top: 2px;
 }
 
+.summary-bonuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.bonus-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.bonus-stat {
+  color: #cfe3ff;
+  background: var(--accent-a-soft);
+  border-color: rgba(99, 164, 255, 0.35);
+}
+
+.bonus-resist {
+  color: #b7f5d9;
+  background: var(--win-bg);
+  border-color: rgba(74, 210, 149, 0.35);
+}
+
 /* Verdict Banner */
 .verdict-banner {
   margin-bottom: 20px;

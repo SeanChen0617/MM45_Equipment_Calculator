@@ -106,7 +106,20 @@ function populateSelects(slot) {
   preSel.innerHTML = `<option value="">${escapeHtml(t.noPrefix)}</option>` +
     PREFIXES.map((p) => {
       const tag = p.category === 'element' ? t.tagElement : p.category === 'stat' ? t.tagStat : t.tagSpecial;
-      const label = isEn ? `${p.name} [${tag}]` : `${p.name} · ${p.zh} [${tag}]`;
+      const bonusHints = [];
+      if (p.stats) {
+        for (const s of STAT_KEYS) {
+          if (p.stats[s.key]) bonusHints.push(`${isEn ? s.en : s.zh} ${fmtSigned(p.stats[s.key])}`);
+        }
+      }
+      if (p.resists) {
+        for (const r of RESIST_KEYS) {
+          if (p.resists[r.key]) bonusHints.push(`${isEn ? r.en : r.zh} ${fmtSigned(p.resists[r.key])}`);
+        }
+      }
+      if (p.ac) bonusHints.push(`AC ${fmtSigned(p.ac)}`);
+      const hintStr = bonusHints.length ? ` (${bonusHints.join(', ')})` : '';
+      const label = isEn ? `${p.name}${hintStr} [${tag}]` : `${p.name} · ${p.zh}${hintStr} [${tag}]`;
       return `<option value="${escapeHtml(p.name)}">${escapeHtml(label)}</option>`;
     }).join('');
 
@@ -219,6 +232,7 @@ function renderFeedback(slot, parsed, stats) {
 
 function renderSlotSummary(slot, stats) {
   const t = tr();
+  const isEn = currentLang === 'en';
   const el = document.getElementById(`summary-${slot}`);
   if (!stats) {
     el.innerHTML = `<div class="summary-empty">${escapeHtml(t.summaryEmpty)}</div>`;
@@ -228,6 +242,27 @@ function renderSlotSummary(slot, stats) {
   const dmgDisplay = stats.isWeapon ? `${stats.avgDmg}` : '—';
   const dmgSub = stats.isWeapon ? `${stats.damageText}` : t.kpiNonWeapon;
   const primaryDefense = stats.ac !== 0 ? fmtSigned(stats.ac) : stats.isArmorLike ? '0' : '—';
+
+  // Build explicit attribute & resistance bonus chips so players immediately see WHICH stats are boosted
+  const bonusChips = [];
+  for (const s of STAT_KEYS) {
+    const val = stats.stats[s.key];
+    if (val) {
+      const label = isEn ? s.en : `${s.zh} (${s.en})`;
+      bonusChips.push(`<span class="bonus-chip bonus-stat">${escapeHtml(label)} <strong>${fmtSigned(val)}</strong></span>`);
+    }
+  }
+  for (const r of RESIST_KEYS) {
+    const val = stats.resists[r.key];
+    if (val) {
+      const label = isEn ? `${r.en} Resist` : `${r.zh} (${r.en})`;
+      bonusChips.push(`<span class="bonus-chip bonus-resist">${escapeHtml(label)} <strong>${fmtSigned(val)}</strong></span>`);
+    }
+  }
+
+  const bonusSection = bonusChips.length
+    ? `<div class="summary-bonuses">${bonusChips.join('')}</div>`
+    : '';
 
   el.innerHTML = `
     <div class="summary-title">
@@ -257,6 +292,7 @@ function renderSlotSummary(slot, stats) {
         <div class="kpi-label">${stats.isUnique ? escapeHtml(t.kpiNotForSale) : escapeHtml(t.kpiSellApprox(stats.estimatedSell.toLocaleString('en-US')))}</div>
       </div>
     </div>
+    ${bonusSection}
   `;
 }
 
